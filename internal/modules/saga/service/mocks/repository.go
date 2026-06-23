@@ -7,6 +7,7 @@ package mocks
 import (
 	"context"
 
+	"github.com/ranggasyahrial/reliable-checkout-saga/internal/modules/saga/service"
 	mock "github.com/stretchr/testify/mock"
 )
 
@@ -84,6 +85,177 @@ func (_c *Repository_Ping_Call) Return(err error) *Repository_Ping_Call {
 }
 
 func (_c *Repository_Ping_Call) RunAndReturn(run func(context1 context.Context) error) *Repository_Ping_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
+// SaveSaga provides a mock function for the type Repository
+func (_mock *Repository) SaveSaga(context1 context.Context, sagaRecord service.SagaRecord) error {
+	ret := _mock.Called(context1, sagaRecord)
+
+	if len(ret) == 0 {
+		panic("no return value specified for SaveSaga")
+	}
+
+	var r0 error
+	if returnFunc, ok := ret.Get(0).(func(context.Context, service.SagaRecord) error); ok {
+		r0 = returnFunc(context1, sagaRecord)
+	} else {
+		r0 = ret.Error(0)
+	}
+	return r0
+}
+
+// Repository_SaveSaga_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'SaveSaga'
+type Repository_SaveSaga_Call struct {
+	*mock.Call
+}
+
+// SaveSaga is a helper method to define mock.On call
+//   - context1 context.Context
+//   - sagaRecord service.SagaRecord
+func (_e *Repository_Expecter) SaveSaga(context1 interface{}, sagaRecord interface{}) *Repository_SaveSaga_Call {
+	return &Repository_SaveSaga_Call{Call: _e.mock.On("SaveSaga", context1, sagaRecord)}
+}
+
+func (_c *Repository_SaveSaga_Call) Run(run func(context1 context.Context, sagaRecord service.SagaRecord)) *Repository_SaveSaga_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 context.Context
+		if args[0] != nil {
+			arg0 = args[0].(context.Context)
+		}
+		var arg1 service.SagaRecord
+		if args[1] != nil {
+			arg1 = args[1].(service.SagaRecord)
+		}
+		run(
+			arg0,
+			arg1,
+		)
+	})
+	return _c
+}
+
+func (_c *Repository_SaveSaga_Call) Return(err error) *Repository_SaveSaga_Call {
+	_c.Call.Return(err)
+	return _c
+}
+
+func (_c *Repository_SaveSaga_Call) RunAndReturn(run func(context1 context.Context, sagaRecord service.SagaRecord) error) *Repository_SaveSaga_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
+// SaveStep provides a mock function for the type Repository
+func (_mock *Repository) SaveStep(context1 context.Context, stepRecord service.StepRecord) error {
+	ret := _mock.Called(context1, stepRecord)
+
+	if len(ret) == 0 {
+		panic("no return value specified for SaveStep")
+	}
+
+	var r0 error
+	if returnFunc, ok := ret.Get(0).(func(context.Context, service.StepRecord) error); ok {
+		r0 = returnFunc(context1, stepRecord)
+	} else {
+		r0 = ret.Error(0)
+	}
+	return r0
+}
+
+// Repository_SaveStep_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'SaveStep'
+type Repository_SaveStep_Call struct {
+	*mock.Call
+}
+
+// SaveStep is a helper method to define mock.On call
+//   - context1 context.Context
+//   - stepRecord service.StepRecord
+func (_e *Repository_Expecter) SaveStep(context1 interface{}, stepRecord interface{}) *Repository_SaveStep_Call {
+	return &Repository_SaveStep_Call{Call: _e.mock.On("SaveStep", context1, stepRecord)}
+}
+
+func (_c *Repository_SaveStep_Call) Run(run func(context1 context.Context, stepRecord service.StepRecord)) *Repository_SaveStep_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 context.Context
+		if args[0] != nil {
+			arg0 = args[0].(context.Context)
+		}
+		var arg1 service.StepRecord
+		if args[1] != nil {
+			arg1 = args[1].(service.StepRecord)
+		}
+		run(
+			arg0,
+			arg1,
+		)
+	})
+	return _c
+}
+
+func (_c *Repository_SaveStep_Call) Return(err error) *Repository_SaveStep_Call {
+	_c.Call.Return(err)
+	return _c
+}
+
+func (_c *Repository_SaveStep_Call) RunAndReturn(run func(context1 context.Context, stepRecord service.StepRecord) error) *Repository_SaveStep_Call {
+	_c.Call.Return(run)
+	return _c
+}
+
+// SaveTransition provides a mock function for the type Repository
+func (_mock *Repository) SaveTransition(context1 context.Context, transitionRecord service.TransitionRecord) error {
+	ret := _mock.Called(context1, transitionRecord)
+
+	if len(ret) == 0 {
+		panic("no return value specified for SaveTransition")
+	}
+
+	var r0 error
+	if returnFunc, ok := ret.Get(0).(func(context.Context, service.TransitionRecord) error); ok {
+		r0 = returnFunc(context1, transitionRecord)
+	} else {
+		r0 = ret.Error(0)
+	}
+	return r0
+}
+
+// Repository_SaveTransition_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'SaveTransition'
+type Repository_SaveTransition_Call struct {
+	*mock.Call
+}
+
+// SaveTransition is a helper method to define mock.On call
+//   - context1 context.Context
+//   - transitionRecord service.TransitionRecord
+func (_e *Repository_Expecter) SaveTransition(context1 interface{}, transitionRecord interface{}) *Repository_SaveTransition_Call {
+	return &Repository_SaveTransition_Call{Call: _e.mock.On("SaveTransition", context1, transitionRecord)}
+}
+
+func (_c *Repository_SaveTransition_Call) Run(run func(context1 context.Context, transitionRecord service.TransitionRecord)) *Repository_SaveTransition_Call {
+	_c.Call.Run(func(args mock.Arguments) {
+		var arg0 context.Context
+		if args[0] != nil {
+			arg0 = args[0].(context.Context)
+		}
+		var arg1 service.TransitionRecord
+		if args[1] != nil {
+			arg1 = args[1].(service.TransitionRecord)
+		}
+		run(
+			arg0,
+			arg1,
+		)
+	})
+	return _c
+}
+
+func (_c *Repository_SaveTransition_Call) Return(err error) *Repository_SaveTransition_Call {
+	_c.Call.Return(err)
+	return _c
+}
+
+func (_c *Repository_SaveTransition_Call) RunAndReturn(run func(context1 context.Context, transitionRecord service.TransitionRecord) error) *Repository_SaveTransition_Call {
 	_c.Call.Return(run)
 	return _c
 }
