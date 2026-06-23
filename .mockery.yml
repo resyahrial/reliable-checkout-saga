@@ -1,0 +1,52 @@
+all: false
+formatter: goimports
+template: testify
+packages:
+  github.com/ranggasyahrial/reliable-checkout-saga/internal/modules/order/service:
+    config:
+      dir: "{{.InterfaceDir}}/mocks"
+      filename: "repository.go"
+      pkgname: mocks
+      structname: Repository
+    interfaces:
+      Repository: {}
+  github.com/ranggasyahrial/reliable-checkout-saga/internal/modules/inventory/service:
+    config:
+      dir: "{{.InterfaceDir}}/mocks"
+      filename: "repository.go"
+      pkgname: mocks
+      structname: Repository
+    interfaces:
+      Repository: {}
+  github.com/ranggasyahrial/reliable-checkout-saga/internal/modules/payment/service:
+    config:
+      dir: "{{.InterfaceDir}}/mocks"
+      filename: "repository.go"
+      pkgname: mocks
+      structname: Repository
+    interfaces:
+      Repository: {}
+  github.com/ranggasyahrial/reliable-checkout-saga/internal/modules/ledger/service:
+    config:
+      dir: "{{.InterfaceDir}}/mocks"
+      filename: "repository.go"
+      pkgname: mocks
+      structname: Repository
+    interfaces:
+      Repository: {}
+  github.com/ranggasyahrial/reliable-checkout-saga/internal/modules/notification/service:
+    config:
+      dir: "{{.InterfaceDir}}/mocks"
+      filename: "repository.go"
+      pkgname: mocks
+      structname: Repository
+    interfaces:
+      Repository: {}
+  github.com/ranggasyahrial/reliable-checkout-saga/internal/modules/saga/service:
+    config:
+      dir: "{{.InterfaceDir}}/mocks"
+      filename: "repository.go"
+      pkgname: mocks
+      structname: Repository
+    interfaces:
+      Repository: {}
