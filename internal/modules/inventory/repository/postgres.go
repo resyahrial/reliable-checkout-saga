@@ -1,6 +1,10 @@
 package repository
 
-import "github.com/ranggasyahrial/reliable-checkout-saga/internal/platform/database"
+import (
+	"context"
+
+	"github.com/ranggasyahrial/reliable-checkout-saga/internal/platform/database"
+)
 
 type PostgresStore struct {
 	database *database.Connection
@@ -8,4 +12,8 @@ type PostgresStore struct {
 
 func NewPostgres(connection *database.Connection) PostgresStore {
 	return PostgresStore{database: connection}
+}
+
+func (s PostgresStore) Ping(ctx context.Context) error {
+	return s.database.ExecContext(ctx, "SELECT 1")
 }
