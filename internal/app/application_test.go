@@ -1,6 +1,7 @@
 package app
 
 import (
+	"strings"
 	"testing"
 
 	"github.com/ranggasyahrial/reliable-checkout-saga/internal/modules/inventory"
@@ -10,19 +11,20 @@ import (
 	"github.com/ranggasyahrial/reliable-checkout-saga/internal/modules/payment"
 	"github.com/ranggasyahrial/reliable-checkout-saga/internal/modules/saga"
 	"github.com/ranggasyahrial/reliable-checkout-saga/internal/platform/config"
+	"github.com/ranggasyahrial/reliable-checkout-saga/internal/platform/database"
 	"github.com/ranggasyahrial/reliable-checkout-saga/internal/platform/observability"
 )
 
 func TestNewRegistersModulesInCompositionRoot(t *testing.T) {
 	t.Parallel()
 
-	telemetry, err := observability.New(config.Config{ServiceName: "checkoutd", Environment: "test", OTLPEndpoint: ""})
+	telemetry, err := observability.New(config.Config{ServiceName: "checkoutd", Environment: "test", DatabaseURL: "postgres://checkout:checkout@localhost:5432/checkout?sslmode=disable", OTLPEndpoint: ""})
 	if err != nil {
 		t.Fatalf("observability.New() error = %v", err)
 	}
 	defer telemetry.Close()
 
-	application, err := New(config.Config{}, telemetry,
+	application, err := New(config.Config{DatabaseURL: "postgres://checkout:checkout@localhost:5432/checkout?sslmode=disable"}, telemetry,
 		order.New(),
 		saga.New(),
 		inventory.New(),
@@ -46,9 +48,45 @@ func TestNewRegistersModulesInCompositionRoot(t *testing.T) {
 			t.Fatalf("module[%d] = %q, want %q", i, got[i], want[i])
 		}
 	}
+
+	if application.Database.Driver != database.DriverPostgres {
+		t.Fatalf("database driver = %q, want %q", application.Database.Driver, database.DriverPostgres)
+	}
+
+	if application.Database.DSN != "postgres://checkout:checkout@localhost:5432/checkout?sslmode=disable" {
+		t.Fatalf("database DSN = %q", application.Database.DSN)
+	}
+
+	if len(application.Migrations) != 6 {
+		t.Fatalf("migration count = %d, want 6", len(application.Migrations))
+	}
+
+	wantModules := []string{"inventory", "ledger", "notification", "order", "payment", "saga"}
+	gotModules := migrationModules(application.Migrations)
+	if len(gotModules) != len(wantModules) {
+		t.Fatalf("migration module count = %d, want %d", len(gotModules), len(wantModules))
+	}
+
+	for i := range wantModules {
+		if gotModules[i] != wantModules[i] {
+			t.Fatalf("migration module[%d] = %q, want %q", i, gotModules[i], wantModules[i])
+		}
+	}
+
+	assertMigrationContains(t, application.Migrations, "notification", "CREATE TABLE notifications")
+	assertMigrationContains(t, application.Migrations, "ledger", "CREATE TRIGGER ledger_entries_prevent_update")
+	assertMigrationContains(t, application.Migrations, "ledger", "CREATE TRIGGER ledger_entries_prevent_delete")
+
+	if err := application.Close(); err != nil {
+		t.Fatalf("Close() error = %v", err)
+	}
+
+	if !application.Database.Closed {
+		t.Fatal("database should be closed after application close")
+	}
 }
 
-func TestNewCapturesModuleContracts(t *testing.T) {
+func TestNewRequiresDatabaseConfiguration(t *testing.T) {
 	t.Parallel()
 
 	telemetry, err := observability.New(config.Config{ServiceName: "checkoutd", Environment: "test", OTLPEndpoint: ""})
@@ -57,7 +95,22 @@ func TestNewCapturesModuleContracts(t *testing.T) {
 	}
 	defer telemetry.Close()
 
-	application, err := New(config.Config{}, telemetry,
+	_, err = New(config.Config{}, telemetry, order.New())
+	if err == nil {
+		t.Fatal("New() error = nil, want error")
+	}
+}
+
+func TestNewCapturesModuleContracts(t *testing.T) {
+	t.Parallel()
+
+	telemetry, err := observability.New(config.Config{ServiceName: "checkoutd", Environment: "test", DatabaseURL: "postgres://checkout:checkout@localhost:5432/checkout?sslmode=disable", OTLPEndpoint: ""})
+	if err != nil {
+		t.Fatalf("observability.New() error = %v", err)
+	}
+	defer telemetry.Close()
+
+	application, err := New(config.Config{DatabaseURL: "postgres://checkout:checkout@localhost:5432/checkout?sslmode=disable"}, telemetry,
 		order.New(),
 		saga.New(),
 		inventory.New(),
@@ -118,4 +171,32 @@ func moduleNames(modules []RegisteredModule) []string {
 	}
 
 	return names
+}
+
+func migrationModules(migrations []database.Migration) []string {
+	seen := make(map[string]struct{}, len(migrations))
+	modules := make([]string, 0, len(migrations))
+
+	for _, migration := range migrations {
+		if _, ok := seen[migration.Module]; ok {
+			continue
+		}
+
+		seen[migration.Module] = struct{}{}
+		modules = append(modules, migration.Module)
+	}
+
+	return modules
+}
+
+func assertMigrationContains(t *testing.T, migrations []database.Migration, module string, want string) {
+	t.Helper()
+
+	for _, migration := range migrations {
+		if migration.Module == module && strings.Contains(migration.UpSQL, want) {
+			return
+		}
+	}
+
+	t.Fatalf("no %q migration contains %q", module, want)
 }
