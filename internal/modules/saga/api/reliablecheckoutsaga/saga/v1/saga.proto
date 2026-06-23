@@ -1,0 +1,25 @@
+syntax = "proto3";
+
+package reliablecheckoutsaga.saga.v1;
+
+option go_package = "github.com/ranggasyahrial/reliable-checkout-saga/internal/modules/saga/api/reliablecheckoutsaga/saga/v1;sagav1";
+
+service SagaService {
+  rpc StartOrderPaymentSaga(StartOrderPaymentSagaRequest) returns (StartOrderPaymentSagaResponse);
+}
+
+message StartOrderPaymentSagaRequest {
+  string saga_id = 1;
+  string order_id = 2;
+  string customer_id = 3;
+  int64 total_amount = 4;
+  string currency = 5;
+  string trace_id = 6;
+}
+
+message StartOrderPaymentSagaResponse {
+  string saga_id = 1;
+  string order_id = 2;
+  string current_state = 3;
+  string trace_id = 4;
+}

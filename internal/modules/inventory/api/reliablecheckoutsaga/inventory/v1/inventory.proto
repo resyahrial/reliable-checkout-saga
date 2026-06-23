@@ -1,0 +1,25 @@
+syntax = "proto3";
+
+package reliablecheckoutsaga.inventory.v1;
+
+option go_package = "github.com/ranggasyahrial/reliable-checkout-saga/internal/modules/inventory/api/reliablecheckoutsaga/inventory/v1;inventoryv1";
+
+service InventoryService {
+  rpc ReserveInventory(ReserveInventoryRequest) returns (ReserveInventoryResponse);
+}
+
+message ReserveInventoryRequest {
+  string order_id = 1;
+  string saga_id = 2;
+  string trace_id = 3;
+  string sku = 4;
+  int32 quantity = 5;
+}
+
+message ReserveInventoryResponse {
+  string reservation_id = 1;
+  string order_id = 2;
+  string saga_id = 3;
+  string status = 4;
+  string trace_id = 5;
+}

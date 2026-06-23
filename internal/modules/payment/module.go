@@ -12,6 +12,13 @@ func (Module) Name() string {
 	return "payment"
 }
 
+func (Module) Contract() platformmodule.Contract {
+	return platformmodule.Contract{
+		ProtoPackage: "reliablecheckoutsaga.payment.v1",
+		ServiceName:  "PaymentService",
+	}
+}
+
 func (Module) Register(platformmodule.Hooks) error {
 	return nil
 }

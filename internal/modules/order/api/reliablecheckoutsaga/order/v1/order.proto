@@ -1,0 +1,85 @@
+syntax = "proto3";
+
+package reliablecheckoutsaga.order.v1;
+
+option go_package = "github.com/ranggasyahrial/reliable-checkout-saga/internal/modules/order/api/reliablecheckoutsaga/order/v1;orderv1";
+
+import "google/api/annotations.proto";
+
+service OrderService {
+  rpc CreateOrder(CreateOrderRequest) returns (CreateOrderResponse) {
+    option (google.api.http) = {
+      post: "/orders"
+      body: "*"
+    };
+  }
+
+  rpc GetOrder(GetOrderRequest) returns (GetOrderResponse) {
+    option (google.api.http) = {
+      get: "/orders/{order_id}"
+    };
+  }
+
+  rpc GetOrderStatus(GetOrderStatusRequest) returns (GetOrderStatusResponse) {
+    option (google.api.http) = {
+      get: "/orders/{order_id}/status"
+    };
+  }
+
+  rpc ConfirmOrder(ConfirmOrderRequest) returns (ConfirmOrderResponse);
+}
+
+message Order {
+  string order_id = 1;
+  string customer_id = 2;
+  string status = 3;
+  int64 total_amount = 4;
+  string currency = 5;
+  string saga_id = 6;
+  string created_at = 7;
+  string updated_at = 8;
+  string trace_id = 9;
+}
+
+message CreateOrderRequest {
+  string customer_id = 1;
+  int64 total_amount = 2;
+  string currency = 3;
+  string trace_id = 4;
+}
+
+message CreateOrderResponse {
+  Order order = 1;
+}
+
+message GetOrderRequest {
+  string order_id = 1;
+  string trace_id = 2;
+}
+
+message GetOrderResponse {
+  Order order = 1;
+}
+
+message GetOrderStatusRequest {
+  string order_id = 1;
+  string trace_id = 2;
+}
+
+message GetOrderStatusResponse {
+  string order_id = 1;
+  string status = 2;
+  string saga_id = 3;
+  string trace_id = 4;
+  string updated_at = 5;
+}
+
+message ConfirmOrderRequest {
+  string order_id = 1;
+  string saga_id = 2;
+  string trace_id = 3;
+}
+
+message ConfirmOrderResponse {
+  Order order = 1;
+}

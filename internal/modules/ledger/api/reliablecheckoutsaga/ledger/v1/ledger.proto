@@ -1,0 +1,30 @@
+syntax = "proto3";
+
+package reliablecheckoutsaga.ledger.v1;
+
+option go_package = "github.com/ranggasyahrial/reliable-checkout-saga/internal/modules/ledger/api/reliablecheckoutsaga/ledger/v1;ledgerv1";
+
+service LedgerService {
+  rpc RecordLedgerEntry(RecordLedgerEntryRequest) returns (RecordLedgerEntryResponse);
+}
+
+message RecordLedgerEntryRequest {
+  string order_id = 1;
+  string saga_id = 2;
+  string payment_id = 3;
+  int64 amount = 4;
+  string currency = 5;
+  string idempotency_key = 6;
+  string trace_id = 7;
+  string entry_type = 8;
+}
+
+message RecordLedgerEntryResponse {
+  string entry_id = 1;
+  string order_id = 2;
+  string saga_id = 3;
+  string payment_id = 4;
+  string idempotency_key = 5;
+  string trace_id = 6;
+  string created_at = 7;
+}

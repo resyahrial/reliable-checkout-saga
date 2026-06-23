@@ -15,7 +15,8 @@ type Application struct {
 }
 
 type RegisteredModule struct {
-	Name string
+	Name     string
+	Contract platformmodule.Contract
 }
 
 func New(cfg config.Config, logger kitlog.Logger, modules ...platformmodule.Module) (Application, error) {
@@ -37,7 +38,7 @@ func New(cfg config.Config, logger kitlog.Logger, modules ...platformmodule.Modu
 			return Application{}, fmt.Errorf("register module %q: %w", module.Name(), err)
 		}
 
-		application.Modules = append(application.Modules, RegisteredModule{Name: module.Name()})
+		application.Modules = append(application.Modules, RegisteredModule{Name: module.Name(), Contract: module.Contract()})
 	}
 
 	return application, nil

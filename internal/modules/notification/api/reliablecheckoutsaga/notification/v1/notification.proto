@@ -1,0 +1,24 @@
+syntax = "proto3";
+
+package reliablecheckoutsaga.notification.v1;
+
+option go_package = "github.com/ranggasyahrial/reliable-checkout-saga/internal/modules/notification/api/reliablecheckoutsaga/notification/v1;notificationv1";
+
+service NotificationService {
+  rpc SendOrderConfirmedNotification(SendOrderConfirmedNotificationRequest) returns (SendOrderConfirmedNotificationResponse);
+}
+
+message SendOrderConfirmedNotificationRequest {
+  string order_id = 1;
+  string saga_id = 2;
+  string customer_id = 3;
+  string trace_id = 4;
+}
+
+message SendOrderConfirmedNotificationResponse {
+  string notification_id = 1;
+  string order_id = 2;
+  string saga_id = 3;
+  string status = 4;
+  string trace_id = 5;
+}
