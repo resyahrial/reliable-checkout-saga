@@ -12,7 +12,7 @@ import (
 func TestServiceReadyRequiresRepository(t *testing.T) {
 	t.Parallel()
 
-	err := New(nil).Ready(context.Background())
+	err := New(nil, nil).Ready(context.Background())
 	if err == nil {
 		t.Fatal("Ready() error = nil, want error")
 	}

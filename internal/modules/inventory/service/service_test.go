@@ -12,7 +12,7 @@ import (
 func TestServiceReadyRequiresRepository(t *testing.T) {
 	t.Parallel()
 
-	err := New(nil).Ready(context.Background())
+	err := New(nil, nil).Ready(context.Background())
 	if err == nil {
 		t.Fatal("Ready() error = nil, want error")
 	}
@@ -24,7 +24,7 @@ func TestServiceReadyReturnsRepositoryStatus(t *testing.T) {
 	repository := servicemocks.Repository{}
 	repository.On("Ping", mock.Anything).Return(nil)
 
-	err := New(&repository).Ready(context.Background())
+	err := New(&repository, nil).Ready(context.Background())
 	if err != nil {
 		t.Fatalf("Ready() error = %v", err)
 	}
@@ -39,7 +39,7 @@ func TestServiceReadyReturnsRepositoryError(t *testing.T) {
 	repository := servicemocks.Repository{}
 	repository.On("Ping", mock.Anything).Return(wantErr)
 
-	err := New(&repository).Ready(context.Background())
+	err := New(&repository, nil).Ready(context.Background())
 	if !errors.Is(err, wantErr) {
 		t.Fatalf("Ready() error = %v, want %v", err, wantErr)
 	}

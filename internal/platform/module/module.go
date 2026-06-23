@@ -1,6 +1,7 @@
 package module
 
 import (
+	"github.com/ranggasyahrial/reliable-checkout-saga/internal/platform/broker"
 	"github.com/ranggasyahrial/reliable-checkout-saga/internal/platform/database"
 	"github.com/ranggasyahrial/reliable-checkout-saga/internal/platform/observability"
 )
@@ -19,6 +20,7 @@ type Contract struct {
 
 type Hooks struct {
 	Observability *observability.Runtime
+	Broker        *broker.Broker
 	Database      *database.Connection
 	Migrations    *database.MigrationSet
 }

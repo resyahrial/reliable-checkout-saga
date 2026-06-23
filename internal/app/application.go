@@ -3,6 +3,7 @@ package app
 import (
 	"fmt"
 
+	"github.com/ranggasyahrial/reliable-checkout-saga/internal/platform/broker"
 	"github.com/ranggasyahrial/reliable-checkout-saga/internal/platform/config"
 	"github.com/ranggasyahrial/reliable-checkout-saga/internal/platform/database"
 	platformmodule "github.com/ranggasyahrial/reliable-checkout-saga/internal/platform/module"
@@ -14,6 +15,7 @@ type Application struct {
 	Config        config.Config
 	Logger        zerolog.Logger
 	Observability *observability.Runtime
+	Broker        *broker.Broker
 	Database      database.Connection
 	Migrations    []database.Migration
 	Modules       []RegisteredModule
@@ -29,10 +31,12 @@ func New(cfg config.Config, telemetry *observability.Runtime, modules ...platfor
 		return Application{}, fmt.Errorf("observability runtime is required")
 	}
 
+	sharedBroker := broker.New(cfg)
 	application := Application{
 		Config:        cfg,
 		Logger:        telemetry.Logger,
 		Observability: telemetry,
+		Broker:        &sharedBroker,
 	}
 
 	connection, err := database.New(cfg)
@@ -51,9 +55,11 @@ func New(cfg config.Config, telemetry *observability.Runtime, modules ...platfor
 
 		if err := module.Register(platformmodule.Hooks{
 			Observability: telemetry,
+			Broker:        application.Broker,
 			Database:      &application.Database,
 			Migrations:    migrationSet,
 		}); err != nil {
+			_ = application.Broker.Close()
 			_ = application.Database.Close()
 			return Application{}, fmt.Errorf("register module %q: %w", module.Name(), err)
 		}
@@ -67,5 +73,10 @@ func New(cfg config.Config, telemetry *observability.Runtime, modules ...platfor
 }
 
 func (a *Application) Close() error {
+	if err := a.Broker.Close(); err != nil {
+		_ = a.Database.Close()
+		return err
+	}
+
 	return a.Database.Close()
 }

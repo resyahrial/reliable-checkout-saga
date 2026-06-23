@@ -5,6 +5,7 @@ import (
 
 	modulemigrations "github.com/ranggasyahrial/reliable-checkout-saga/internal/modules/saga/migrations"
 	"github.com/ranggasyahrial/reliable-checkout-saga/internal/modules/saga/repository"
+	"github.com/ranggasyahrial/reliable-checkout-saga/internal/modules/saga/service"
 	platformmodule "github.com/ranggasyahrial/reliable-checkout-saga/internal/platform/module"
 )
 
@@ -30,7 +31,8 @@ func (Module) Register(hooks platformmodule.Hooks) error {
 		return fmt.Errorf("storage hooks are required")
 	}
 
-	_ = repository.NewPostgres(hooks.Database)
+	repository := repository.NewPostgres(hooks.Database)
+	_ = service.New(&repository, hooks.Broker)
 	hooks.Migrations.Register(modulemigrations.All()...)
 	return nil
 }

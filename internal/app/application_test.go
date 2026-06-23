@@ -12,6 +12,7 @@ import (
 	"github.com/ranggasyahrial/reliable-checkout-saga/internal/modules/saga"
 	"github.com/ranggasyahrial/reliable-checkout-saga/internal/platform/config"
 	"github.com/ranggasyahrial/reliable-checkout-saga/internal/platform/database"
+	platformmodule "github.com/ranggasyahrial/reliable-checkout-saga/internal/platform/module"
 	"github.com/ranggasyahrial/reliable-checkout-saga/internal/platform/observability"
 )
 
@@ -51,6 +52,18 @@ func TestNewRegistersModulesInCompositionRoot(t *testing.T) {
 
 	if application.Database.Driver != database.DriverPostgres {
 		t.Fatalf("database driver = %q, want %q", application.Database.Driver, database.DriverPostgres)
+	}
+
+	if application.Broker == nil {
+		t.Fatal("broker should be initialized")
+	}
+
+	if application.Broker.Publisher == nil {
+		t.Fatal("broker publisher should be initialized")
+	}
+
+	if application.Broker.Subscriber == nil {
+		t.Fatal("broker subscriber should be initialized")
 	}
 
 	if application.Database.DSN != "postgres://checkout:checkout@localhost:5432/checkout?sslmode=disable" {
@@ -162,6 +175,55 @@ func TestNewRequiresObservabilityRuntime(t *testing.T) {
 	if err == nil {
 		t.Fatal("New() error = nil, want error")
 	}
+}
+
+func TestNewPassesSharedBrokerToModules(t *testing.T) {
+	t.Parallel()
+
+	telemetry, err := observability.New(config.Config{ServiceName: "checkoutd", Environment: "test", DatabaseURL: "postgres://checkout:checkout@localhost:5432/checkout?sslmode=disable", OTLPEndpoint: ""})
+	if err != nil {
+		t.Fatalf("observability.New() error = %v", err)
+	}
+	defer telemetry.Close()
+
+	module := &capturingModule{}
+	application, err := New(config.Config{DatabaseURL: "postgres://checkout:checkout@localhost:5432/checkout?sslmode=disable"}, telemetry, module)
+	if err != nil {
+		t.Fatalf("New() error = %v", err)
+	}
+
+	if module.hooks.Broker == nil {
+		t.Fatal("module broker hook should be initialized")
+	}
+
+	if module.hooks.Broker != application.Broker {
+		t.Fatal("module should receive the shared application broker")
+	}
+
+	if module.hooks.Broker.Publisher == nil || module.hooks.Broker.Subscriber == nil {
+		t.Fatal("shared broker should expose publisher and subscriber")
+	}
+
+	if err := application.Close(); err != nil {
+		t.Fatalf("Close() error = %v", err)
+	}
+}
+
+type capturingModule struct {
+	hooks platformmodule.Hooks
+}
+
+func (m *capturingModule) Name() string {
+	return "capturing"
+}
+
+func (m *capturingModule) Contract() platformmodule.Contract {
+	return platformmodule.Contract{ProtoPackage: "test", ServiceName: "CapturingService"}
+}
+
+func (m *capturingModule) Register(hooks platformmodule.Hooks) error {
+	m.hooks = hooks
+	return nil
 }
 
 func moduleNames(modules []RegisteredModule) []string {
