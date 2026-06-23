@@ -1,6 +1,6 @@
 package module
 
-import kitlog "github.com/go-kit/kit/log"
+import "github.com/ranggasyahrial/reliable-checkout-saga/internal/platform/observability"
 
 type Module interface {
 	Name() string
@@ -15,5 +15,5 @@ type Contract struct {
 }
 
 type Hooks struct {
-	Logger kitlog.Logger
+	Observability *observability.Runtime
 }

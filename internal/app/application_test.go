@@ -3,7 +3,6 @@ package app
 import (
 	"testing"
 
-	kitlog "github.com/go-kit/kit/log"
 	"github.com/ranggasyahrial/reliable-checkout-saga/internal/modules/inventory"
 	"github.com/ranggasyahrial/reliable-checkout-saga/internal/modules/ledger"
 	"github.com/ranggasyahrial/reliable-checkout-saga/internal/modules/notification"
@@ -11,12 +10,19 @@ import (
 	"github.com/ranggasyahrial/reliable-checkout-saga/internal/modules/payment"
 	"github.com/ranggasyahrial/reliable-checkout-saga/internal/modules/saga"
 	"github.com/ranggasyahrial/reliable-checkout-saga/internal/platform/config"
+	"github.com/ranggasyahrial/reliable-checkout-saga/internal/platform/observability"
 )
 
 func TestNewRegistersModulesInCompositionRoot(t *testing.T) {
 	t.Parallel()
 
-	application, err := New(config.Config{}, kitlog.NewNopLogger(),
+	telemetry, err := observability.New(config.Config{ServiceName: "checkoutd", Environment: "test", OTLPEndpoint: ""})
+	if err != nil {
+		t.Fatalf("observability.New() error = %v", err)
+	}
+	defer telemetry.Close()
+
+	application, err := New(config.Config{}, telemetry,
 		order.New(),
 		saga.New(),
 		inventory.New(),
@@ -45,7 +51,13 @@ func TestNewRegistersModulesInCompositionRoot(t *testing.T) {
 func TestNewCapturesModuleContracts(t *testing.T) {
 	t.Parallel()
 
-	application, err := New(config.Config{}, kitlog.NewNopLogger(),
+	telemetry, err := observability.New(config.Config{ServiceName: "checkoutd", Environment: "test", OTLPEndpoint: ""})
+	if err != nil {
+		t.Fatalf("observability.New() error = %v", err)
+	}
+	defer telemetry.Close()
+
+	application, err := New(config.Config{}, telemetry,
 		order.New(),
 		saga.New(),
 		inventory.New(),
@@ -87,6 +99,15 @@ func TestNewCapturesModuleContracts(t *testing.T) {
 		if module.Contract.ExposesHTTP != contract.exposesHTTP {
 			t.Fatalf("module %q exposes HTTP = %t, want %t", module.Name, module.Contract.ExposesHTTP, contract.exposesHTTP)
 		}
+	}
+}
+
+func TestNewRequiresObservabilityRuntime(t *testing.T) {
+	t.Parallel()
+
+	_, err := New(config.Config{}, nil, order.New())
+	if err == nil {
+		t.Fatal("New() error = nil, want error")
 	}
 }
 
