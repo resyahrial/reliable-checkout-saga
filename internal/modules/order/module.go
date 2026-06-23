@@ -1,6 +1,12 @@
 package order
 
-import platformmodule "github.com/ranggasyahrial/reliable-checkout-saga/internal/platform/module"
+import (
+	"fmt"
+
+	modulemigrations "github.com/ranggasyahrial/reliable-checkout-saga/internal/modules/order/migrations"
+	"github.com/ranggasyahrial/reliable-checkout-saga/internal/modules/order/repository"
+	platformmodule "github.com/ranggasyahrial/reliable-checkout-saga/internal/platform/module"
+)
 
 type Module struct{}
 
@@ -20,6 +26,12 @@ func (Module) Contract() platformmodule.Contract {
 	}
 }
 
-func (Module) Register(platformmodule.Hooks) error {
+func (Module) Register(hooks platformmodule.Hooks) error {
+	if hooks.Database == nil || hooks.Migrations == nil {
+		return fmt.Errorf("storage hooks are required")
+	}
+
+	_ = repository.NewPostgres(hooks.Database)
+	hooks.Migrations.Register(modulemigrations.All()...)
 	return nil
 }
